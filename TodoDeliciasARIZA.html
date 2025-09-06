@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Delicias ARIZA — deliciasariza.com (prototipo)</title>
+
+  <!-- Google Font (opcional: necesita internet) -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --brand:#d35400;
+      --accent:#ff7a00;
+      --bg:#fff8f0;
+      --card:#fff3ea;
+      --muted:#6b6b6b;
+      --success:#18a058;
+      --danger:#d9534f;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: 'Poppins', Arial, sans-serif;
+      background: linear-gradient(180deg,#fff8f0 0%, #fffdfb 100%);
+      color:#222;
+      -webkit-font-smoothing:antialiased;
+    }
+
+    /* Simulated URL bar / header */
+    .browser-bar{
+      background:linear-gradient(90deg, rgba(0,0,0,.05), rgba(0,0,0,.02));
+      border-bottom:1px solid rgba(0,0,0,.05);
+      padding:10px 16px;
+      display:flex;
+      align-items:center;
+      gap:12px;
+    }
+    .dots{display:flex;gap:6px}
+    .dot{width:11px;height:11px;border-radius:50%}
+    .dot.red{background:#ff5f56}
+    .dot.yellow{background:#ffbd2e}
+    .dot.green{background:#27c93f}
+    .url{
+      background:#fff;
+      padding:8px 12px;
+      border-radius:999px;
+      box-shadow:0 1px 0 rgba(0,0,0,.04);
+      font-size:14px;
+      color:#444;
+      flex:1;
+      max-width:720px;
+      margin-left:8px;
+    }
+
+    /* Top header for branding and nav */
+    header.site{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      padding:18px 22px;
+      gap:12px;
+    }
+    .brand{
+      display:flex;
+      gap:12px;
+      align-items:center;
+    }
+    .logo{
+      width:56px;height:56px;
+      background:linear-gradient(135deg,var(--brand),var(--accent));
+      border-radius:12px;
+      display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;
+      box-shadow:0 6px 20px rgba(211,84,0,.12);
+      font-size:18px;
+    }
+    h1.site-title{margin:0;font-size:20px}
+    p.site-sub{margin:0;color:var(--muted);font-size:13px}
+
+    nav.main-nav{display:flex;gap:12px;align-items:center}
+    nav.main-nav a{background:var(--brand);color:#fff;padding:8px 12px;border-radius:8px;text-decoration:none;font-weight:600}
+    nav.main-nav a.ghost{background:transparent;color:var(--brand);border:1px solid rgba(211,84,0,.14)}
+
+    /* Layout */
+    main.container{max-width:1100px;margin:18px auto;padding:0 16px}
+    .grid{display:grid;grid-template-columns:1fr 360px;gap:20px}
+    @media(max-width:880px){ .grid{grid-template-columns:1fr} .aside{order:2} }
+
+    /* Cards */
+    .card{background:linear-gradient(180deg,#fff 0%, var(--card) 100%);padding:18px;border-radius:12px;box-shadow:0 6px 18px rgba(0,0,0,.04);}
+    h2{color:var(--brand);margin:0 0 10px 0}
+
+    /* Products */
+    .products-list{display:flex;gap:12px;flex-wrap:wrap}
+    .product{width:calc(50% - 6px);background:#fff;padding:12px;border-radius:10px;border:1px solid rgba(0,0,0,.03);box-shadow:0 6px 16px rgba(0,0,0,.03)}
+    .product h3{margin:0 0 6px 0}
+    .product p{margin:0;color:var(--muted);font-size:14px}
+    @media(max-width:600px){ .product{width:100%} }
+
+    /* Forms */
+    .form-row{display:flex;gap:10px}
+    .form-row .col{flex:1}
+    input,select,textarea{width:100%;padding:10px;border-radius:8px;border:1px solid rgba(0,0,0,.08);font-size:14px}
+    button.btn{background:var(--brand);color:#fff;padding:10px 14px;border-radius:10px;border:none;cursor:pointer;font-weight:700}
+    button.btn.ghost{background:transparent;color:var(--brand);border:2px solid rgba(211,84,0,.12)}
+
+    .muted{color:var(--muted);font-size:13px}
+    small.note{display:block;color:var(--muted);margin-top:6px}
+
+    /* Aside panels */
+    .aside .card + .card{margin-top:16px}
+    ul.list{list-style:none;padding:0;margin:0}
+    ul.list li{padding:8px 0;border-bottom:1px dashed rgba(0,0,0,.03);font-size:14px}
+
+    /* Admin table */
+    table{width:100%;border-collapse:collapse}
+    table thead th{text-align:left;padding:8px;color:var(--muted);font-size:13px}
+    table tbody td{padding:8px;border-top:1px solid rgba(0,0,0,.03);vertical-align:middle;font-size:14px}
+
+    .badge{display:inline-block;padding:6px 8px;border-radius:999px;font-size:12px;font-weight:700}
+    .badge.green{background:rgba(24,160,88,.12);color:var(--success)}
+    .badge.gray{background:#fff;border:1px solid rgba(0,0,0,.04);color:var(--muted)}
+
+    .center{display:flex;align-items:center;gap:8px}
+    .text-right{text-align:right}
+    .small{font-size:13px;color:var(--muted)}
+    .ok{color:var(--success);font-weight:700}
+    .warn{color:var(--danger);font-weight:700}
+  </style>
+</head>
+<body>
+
+  <!-- Simulated browser URL bar -->
+  <div class="browser-bar">
+    <div class="dots"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span></div>
+    <div class="url">deliciasariza.com — &nbsp;<span style="color:#888;font-weight:600">/</span>&nbsp; pedido</div>
+  </div>
+
+  <!-- Branding header -->
+  <header class="site">
+    <div class="brand">
+      <div class="logo">DA</div>
+      <div>
+        <h1 class="site-title">Delicias ARIZA</h1>
+        <p class="site-sub">Panadería artesanal • Montería</p>
+      </div>
+    </div>
+
+    <nav class="main-nav" id="mainNav">
+      <!-- Links se mostrarán/ocultarán según rol -->
+      <a href="#productos" id="navProducts">Productos</a>
+      <a href="#pedido" id="navPedido">Realizar Pedido</a>
+      <a href="#panel" id="navAdmin" class="ghost" style="display:none">Panel Admin</a>
+      <a href="#" id="navLogout" style="display:none">Cerrar sesión</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <div class="grid">
+      <!-- Left: main area -->
+      <section class="card" id="mainArea">
+
+        <!-- MENÚ INICIAL (registro/login) -->
+        <div id="menuAcceso">
+          <h2>Bienvenido</h2>
+          <p class="muted">Regístrate o inicia sesión para realizar pedidos en Delicias ARIZA.</p>
+          <div style="margin-top:16px;display:flex;gap:10px">
+            <button class="btn" onclick="showRegister()">Registrarse</button>
+            <button class="btn ghost" onclick="showLogin()">Iniciar sesión</button>
+          </div>
+          <small class="note">Prototipo | tus datos quedan en el navegador (local).</small>
+        </div>
+
+        <!-- REGISTRO -->
+        <div id="panelRegister" style="display:none">
+          <h2>Crear cuenta</h2>
+          <p class="muted">Al registrarte serás identificado como <strong>cliente</strong>.</p>
+          <div style="margin-top:12px;max-width:520px">
+            <input id="regName" placeholder="Tu nombre" />
+            <input id="regEmail" placeholder="Correo" />
+            <input id="regPass" placeholder="Contraseña" type="password" />
+            <div style="display:flex;gap:10px;margin-top:10px">
+              <button class="btn" onclick="doRegister()">Crear cuenta</button>
+              <button class="btn ghost" onclick="backToMenu()">Volver</button>
+            </div>
+            <p id="msgReg" class="small"></p>
+          </div>
+        </div>
+
+        <!-- LOGIN -->
+        <div id="panelLogin" style="display:none">
+          <h2>Iniciar sesión</h2>
+          <div style="max-width:420px;margin-top:10px">
+            <input id="loginEmail" placeholder="Correo" />
+            <input id="loginPass" placeholder="Contraseña" type="password" />
+            <div style="display:flex;gap:10px;margin-top:10px">
+              <button class="btn" onclick="doLogin()">Ingresar</button>
+              <button class="btn ghost" onclick="backToMenu()">Volver</button>
+            </div>
+            <p id="msgLogin" class="small"></p>
+            <small class="note">Admin por defecto: <strong>admin@delicias.com</strong> / <strong>12345</strong></small>
+          </div>
+        </div>
+
+        <!-- AREA PRINCIPAL (vista después de login según rol) -->
+        <div id="areaApp" style="display:none">
+          <!-- Productos + pedido -->
+          <div id="viewProducts">
+            <h2>Productos</h2>
+            <p class="muted">Sabores tradicionales y recetas familiares.</p>
+            <div class="products-list" style="margin-top:12px">
+              <div class="product">
+                <h3>Pan con Queso</h3>
+                <p>Suave, esponjoso y hecho con cariño.</p>
+                <div style="margin-top:10px" class="center">
+                  <span class="small">COP 1.250</span>
+                </div>
+              </div>
+              <div class="product">
+                <h3>Panochas con Coco</h3>
+                <p>Dulce tradicional con coco fresco.</p>
+                <div style="margin-top:10px" class="center">
+                  <span class="small">COP 1.250</span>
+                </div>
+              </div>
+              <div class="product">
+                <h3>Bebidas Artesanales</h3>
+                <p>Chicha de arroz, jugos tradicionales y café.</p>
+                <div style="margin-top:10px" class="center">
+                  <span class="small">Varía según producto</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Formulario de pedido -->
+          <div id="viewPedido" style="margin-top:18px">
+            <h2>Realizar pedido</h2>
+            <div style="max-width:520px">
+              <div class="form-row">
+                <div class="col">
+                  <select id="pedidoProducto">
+                    <option value="Pan con Queso">Pan con Queso</option>
+                    <option value="Panochas con Coco">Panochas con Coco</option>
+                    <option value="Bebida Artesanal">Bebida Artesanal</option>
+                  </select>
+                </div>
+                <div class="col" style="max-width:120px">
+                  <input id="pedidoCantidad" type="number" min="1" value="1" />
+                </div>
+              </div>
+
+              <input id="pedidoNombre" placeholder="Nombre (para el pedido)" style="margin-top:10px" />
+              <input id="pedidoTelefono" placeholder="Teléfono" style="margin-top:10px" />
+              <textarea id="pedidoNota" placeholder="Nota (ej: entrega a las 9am)"></textarea>
+
+              <div style="display:flex;gap:10px;margin-top:10px">
+                <button class="btn" onclick="placeOrder()">Enviar por WhatsApp + Guardar</button>
+                <button class="btn ghost" onclick="clearOrderForm()">Limpiar</button>
+              </div>
+
+              <p id="msgOrder" class="small"></p>
+            </div>
+          </div>
+
+          <!-- Admin panel (solo visible para admin) -->
+          <div id="viewAdmin" style="display:none;margin-top:18px">
+            <h2>Panel Admin</h2>
+            <p class="muted">Usuarios registrados y pedidos (historial guardado localmente).</p>
+
+            <div style="margin-top:12px;overflow:auto;">
+              <h4>Usuarios registrados</h4>
+              <ul id="usersList" class="list"></ul>
+
+              <h4 style="margin-top:12px">Pedidos recibidos</h4>
+              <table id="ordersTable" style="margin-top:8px">
+                <thead>
+                  <tr><th>Cliente</th><th>Producto</th><th>Cant.</th><th>Tel</th><th>Fecha</th><th>Status</th><th></th></tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- Right: aside (info + historial cliente) -->
+      <aside class="aside">
+        <div class="card">
+          <h3>Contacto rápido</h3>
+          <p class="muted">WhatsApp de pedidos</p>
+          <p style="font-weight:700">+57 314 754 7429</p>
+          <small class="note">Los pedidos abren WhatsApp Web o App para confirmar.</small>
+        </div>
+
+        <div class="card" style="margin-top:16px">
+          <h3>Historial (tu dispositivo)</h3>
+          <p class="muted">Pedidos guardados en este navegador</p>
+          <ul id="myOrders" class="list"></ul>
+          <small class="note">Solo tú ves tus pedidos desde este navegador.</small>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer style="text-align:center;padding:18px 6px;color:#777">
+    © 2025 Delicias ARIZA — prototipo. Diseño y demo.
+  </footer>
+
+  <script>
+    /**************************************************************************
+     * CONFIG
+     * - Cambia 'WHATSAPP_NUMBER' por tu número (código país + número, sin + ni espacios).
+     * - Admin por defecto: admin@delicias.com / 12345 (puedes cambiar aquí)
+     **************************************************************************/
+    const WHATSAPP_NUMBER = "573008259080"; // <- pon aquí tu número real si quieres
+    const ADMIN_CREDENTIALS = {email:"admin@delicias.com", password:"12345"};
+
+    /**************************************************************************
+     * UTIL: manejo de localStorage
+     **************************************************************************/
+    const LS_KEYS = {
+      usersPrefix: "user_",        // users stored as 'user_email'
+      session: "sesionActiva",
+      orders: "pedidosDelicias"    // array of orders
+    };
+
+    function saveUser(email, payload){
+      localStorage.setItem(LS_KEYS.usersPrefix + email, JSON.stringify(payload));
+    }
+    function getUser(email){
+      const raw = localStorage.getItem(LS_KEYS.usersPrefix + email);
+      return raw ? JSON.parse(raw) : null;
+    }
+    function allUsers(){
+      const out=[];
+      for(let i=0;i<localStorage.length;i++){
+        const k = localStorage.key(i);
+        if(k && k.startsWith(LS_KEYS.usersPrefix)){
+          const email = k.substring(LS_KEYS.usersPrefix.length);
+          const u = JSON.parse(localStorage.getItem(k));
+          out.push({email, ...u});
+        }
+      }
+      return out;
+    }
+
+    function saveSession(sessionObj){
+      localStorage.setItem(LS_KEYS.session, JSON.stringify(sessionObj));
+    }
+    function getSession(){
+      const raw = localStorage.getItem(LS_KEYS.session);
+      return raw ? JSON.parse(raw) : null;
+    }
+    function clearSession(){
+      localStorage.removeItem(LS_KEYS.session);
+    }
+
+    function saveOrderObj(order){
+      const arr = JSON.parse(localStorage.getItem(LS_KEYS.orders) || "[]");
+      arr.unshift(order); // latest first
+      localStorage.setItem(LS_KEYS.orders, JSON.stringify(arr));
+    }
+    function getOrders(){
+      return JSON.parse(localStorage.getItem(LS_KEYS.orders) || "[]");
+    }
+    function updateOrders(arr){
+      localStorage.setItem(LS_KEYS.orders, JSON.stringify(arr));
+    }
+
+    /**************************************************************************
+     * Inicial: asegurar admin en localStorage (solo referencia)
+     **************************************************************************/
+    // Create admin user in storage if not exist (role admin)
+    (function ensureAdmin(){
+      const key = LS_KEYS.usersPrefix + ADMIN_CREDENTIALS.email;
+      if(!localStorage.getItem(key)){
+        saveUser(ADMIN_CREDENTIALS.email, {password: ADMIN_CREDENTIALS.password, role:"admin", name:"Administrador"});
+      }
+    })();
+
+    /**************************************************************************
+     * INTERACCIÓN UI BÁSICA
+     **************************************************************************/
+    const menuAcceso = document.getElementById("menuAcceso");
+    const panelRegister = document.getElementById("panelRegister");
+    const panelLogin = document.getElementById("panelLogin");
+    const areaApp = document.getElementById("areaApp");
+    const viewAdmin = document.getElementById("viewAdmin");
+    const viewProducts = document.getElementById("viewProducts");
+    const viewPedido = document.getElementById("viewPedido");
+
+    // Show/Hide flows
+    function showRegister(){
+      menuAcceso.style.display="none";
+      panelLogin.style.display="none";
+      panelRegister.style.display="block";
+    }
+    function showLogin(){
+      menuAcceso.style.display="none";
+      panelRegister.style.display="none";
+      panelLogin.style.display="block";
+    }
+    function backToMenu(){
+      panelRegister.style.display="none";
+      panelLogin.style.display="none";
+      menuAcceso.style.display="block";
+    }
+
+    // Clear order form
+    function clearOrderForm(){
+      document.getElementById("pedidoCantidad").value = 1;
+      document.getElementById("pedidoNota").value = "";
+      document.getElementById("pedidoTelefono").value = "";
+      document.getElementById("pedidoNombre").value = "";
+      document.getElementById("msgOrder").innerText = "";
+    }
+
+    /**************************************************************************
+     * REGISTER / LOGIN / SESSION
+     **************************************************************************/
+    function doRegister(){
+      const name = document.getElementById("regName").value.trim();
+      const email = document.getElementById("regEmail").value.trim().toLowerCase();
+      const pass = document.getElementById("regPass").value;
+
+      if(!email || !pass || !name){ document.getElementById("msgReg").innerText = "Completa todos los campos."; return; }
+      if(getUser(email)){ document.getElementById("msgReg").innerText = "Ya existe una cuenta con ese correo."; return; }
+
+      saveUser(email, {password:pass, role:"cliente", name});
+      document.getElementById("msgReg").innerText = "Registro OK. Ahora inicia sesión.";
+      // reset fields
+      document.getElementById("regName").value=""; document.getElementById("regEmail").value=""; document.getElementById("regPass").value="";
+    }
+
+    function doLogin(){
+      const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+      const pass = document.getElementById("loginPass").value;
+
+      // admin shortcut
+      if(email === ADMIN_CREDENTIALS.email && pass === ADMIN_CREDENTIALS.password){
+        const sessionObj = {email, role:"admin", name:"Administrador"};
+        saveSession(sessionObj);
+        enterApp(sessionObj);
+        return;
+      }
+
+      const user = getUser(email);
+      if(!user || user.password !== pass){ document.getElementById("msgLogin").innerText = "Correo o contraseña incorrectos."; return; }
+
+      const sessionObj = {email, role:user.role, name:user.name || email};
+      saveSession(sessionObj);
+      enterApp(sessionObj);
+    }
+
+    function enterApp(sessionObj){
+      // Hide auth panels
+      menuAcceso.style.display="none";
+      panelLogin.style.display="none";
+      panelRegister.style.display="none";
+
+      // Show app
+      areaApp.style.display="block";
+      document.getElementById("navLogout").style.display = "inline-block";
+
+      // Adjust nav visibility
+      if(sessionObj.role === "admin"){
+        document.getElementById("navAdmin").style.display="inline-block";
+        document.getElementById("navProducts").style.display="inline-block";
+        document.getElementById("navPedido").style.display="inline-block";
+        viewAdmin.style.display="block";
+        loadAdminData();
+      } else {
+        document.getElementById("navAdmin").style.display="none";
+        viewAdmin.style.display="none";
+      }
+
+      // show default view product
+      viewProducts.style.display="block";
+      viewPedido.style.display="block";
+
+      // load my orders to aside
+      renderMyOrders();
+    }
+
+    function tryRestoreSession(){
+      const s = getSession();
+      if(s){ enterApp(s); }
+    }
+
+    function logout(){
+      clearSession();
+      // Reset UI
+      areaApp.style.display="none";
+      menuAcceso.style.display="block";
+      document.getElementById("navLogout").style.display="none";
+      document.getElementById("navAdmin").style.display="none";
+      document.getElementById("msgLogin").innerText="";
+    }
+    document.getElementById("navLogout").addEventListener("click", function(e){ e.preventDefault(); logout(); });
+
+    // restore session on load
+    tryRestoreSession();
+
+    /**************************************************************************
+     * ORDERS: send to WhatsApp + save local
+     **************************************************************************/
+    function placeOrder(){
+      const producto = document.getElementById("pedidoProducto").value;
+      const cantidad = parseInt(document.getElementById("pedidoCantidad").value) || 1;
+      const nombre = (document.getElementById("pedidoNombre").value || "").trim();
+      const telefono = (document.getElementById("pedidoTelefono").value || "").trim();
+      const nota = (document.getElementById("pedidoNota").value || "").trim();
+
+      if(!nombre || !telefono){ document.getElementById("msgOrder").innerText = "Nombre y teléfono son requeridos."; return; }
+
+      // timestamp
+      const now = new Date();
+      const iso = now.toISOString();
+      const fecha = now.toLocaleDateString();
+      const hora = now.toLocaleTimeString();
+
+      // prepare order object
+      const order = {
+        id: "PD-" + Math.random().toString(36).substring(2,9).toUpperCase(),
+        producto, cantidad, nombre, telefono, nota,
+        fecha, hora, iso,
+        status: "pendiente"
+      };
+
+      // store locally
+      saveOrderObj(order);
+      renderMyOrders(); // update aside
+
+      // open whatsapp
+      const message = `📦 *Nuevo pedido Delicias ARIZA*%0A%0A` +
+                      `*Pedido ID:* ${order.id}%0A` +
+                      `*Cliente:* ${order.nombre}%0A` +
+                      `*Tel:* ${order.telefono}%0A` +
+                      `*Producto:* ${order.producto}%0A` +
+                      `*Cantidad:* ${order.cantidad}%0A` +
+                      (order.nota ? `*Nota:* ${order.nota}%0A` : "") +
+                      `*Fecha:* ${order.fecha} ${order.hora}`;
+
+      // Use wa.me link
+      const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(decodeURIComponent(message))}`;
+      // open new tab
+      window.open(url, "_blank");
+
+      // feedback
+      document.getElementById("msgOrder").innerText = "Pedido guardado localmente y listo para enviar por WhatsApp.";
+      clearOrderForm();
+      // refresh admin view if open
+      loadAdminData();
+    }
+
+    /**************************************************************************
+     * RENDERING: My orders aside & Admin table
+     **************************************************************************/
+    function renderMyOrders(){
+      const list = document.getElementById("myOrders");
+      list.innerHTML = "";
+      const orders = getOrders();
+      // Show only orders created in this browser (we don't track owner => show all but mark client)
+      if(orders.length === 0){
+        list.innerHTML = "<li class='small muted'>No hay pedidos previos.</li>";
+        return;
+      }
+      orders.slice(0,6).forEach(o=>{
+        const li = document.createElement("li");
+        li.innerHTML = `<strong>${o.producto}</strong> x${o.cantidad} — <span class="small">${o.fecha} ${o.hora}</span>`;
+        list.appendChild(li);
+      });
+    }
+
+    function loadAdminData(){
+      // populate users list
+      const ul = document.getElementById("usersList"); ul.innerHTML="";
+      const users = allUsers();
+      if(users.length === 0){ ul.innerHTML="<li>No hay usuarios</li>"; }
+      users.forEach(u=>{
+        const li = document.createElement("li");
+        li.textContent = `${u.name || "(sin nombre)"} — ${u.email}`;
+        ul.appendChild(li);
+      });
+
+      // populate orders table
+      const tbody = document.querySelector("#ordersTable tbody");
+      tbody.innerHTML="";
+      const orders = getOrders();
+      if(orders.length === 0){
+        tbody.innerHTML = `<tr><td colspan="7" class="small muted">No hay pedidos registrados.</td></tr>`;
+        return;
+      }
+      orders.forEach((o, idx) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${o.nombre}</td>
+          <td>${o.producto}</td>
+          <td>${o.cantidad}</td>
+          <td>${o.telefono}</td>
+          <td>${o.fecha} ${o.hora}</td>
+          <td>${o.status === "pendiente" ? '<span class="badge gray">pendiente</span>' : '<span class="badge green">atendido</span>'}</td>
+          <td class="text-right">
+            <button class="btn ghost" onclick="toggleOrderStatus(${idx})">${o.status==="pendiente" ? "Marcar atendido" : "Marcar pendiente"}</button>
+            <button class="btn" onclick="deleteOrder(${idx})" style="margin-left:6px">Eliminar</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function toggleOrderStatus(index){
+      const arr = getOrders();
+      if(!arr[index]) return;
+      arr[index].status = arr[index].status === "pendiente" ? "atendido" : "pendiente";
+      updateOrders(arr);
+      loadAdminData();
+      renderMyOrders();
+    }
+    function deleteOrder(index){
+      let arr = getOrders();
+      if(!arr[index]) return;
+      if(!confirm("Eliminar pedido?")) return;
+      arr.splice(index,1);
+      updateOrders(arr);
+      loadAdminData();
+      renderMyOrders();
+    }
+
+    /**************************************************************************
+     * NAV LINKS behavior
+     **************************************************************************/
+    document.getElementById("navProducts").addEventListener("click", function(e){
+      e.preventDefault();
+      // scroll to products area
+      viewProducts.scrollIntoView({behavior:"smooth"});
+    });
+    document.getElementById("navPedido").addEventListener("click", function(e){
+      e.preventDefault();
+      viewPedido.scrollIntoView({behavior:"smooth"});
+    });
+    document.getElementById("navAdmin").addEventListener("click", function(e){
+      e.preventDefault();
+      viewAdmin.scrollIntoView({behavior:"smooth"});
+    });
+
+    /**************************************************************************
+     * Helper: expose logout for UI
+     **************************************************************************/
+    function logoutClick(){ logout(); }
+    // Attach global functions used in inline handlers
+    window.showRegister = showRegister;
+    window.showLogin = showLogin;
+    window.backToMenu = backToMenu;
+    window.doRegister = doRegister;
+    window.doLogin = doLogin;
+    window.placeOrder = placeOrder;
+    window.clearOrderForm = clearOrderForm;
+    window.toggleOrderStatus = toggleOrderStatus;
+    window.deleteOrder = deleteOrder;
+
+    // On load render admin data if session is admin
+    (function initOnLoad(){
+      const s=getSession();
+      if(s && s.role === "admin"){
+        loadAdminData();
+        renderMyOrders();
+      } else {
+        renderMyOrders();
+      }
+      // wire logout
+      document.getElementById("navLogout").addEventListener("click", function(e){ e.preventDefault(); logout(); });
+    })();
+
+  </script>
+</body>
+</html>
